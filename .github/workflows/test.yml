@@ -131,8 +131,15 @@ jobs:
       - name: Run XCTests on an iPhone simulator xcodebuild considers eligible
         run: |
           set -euo pipefail
-          udid="$(xcodebuild -showdestinations -scheme CapgoCapacitorPersona 2>/dev/null | grep 'platform:iOS Simulator' | grep 'name:iPhone' | tail -1 | sed -E 's/.*id:([0-9A-F-]+).*/\1/')"
-          test -n "$udid"
+          destinations="$(xcodebuild -showdestinations -scheme CapgoCapacitorPersona 2>"$RUNNER_TEMP/showdestinations.err" || true)"
+          udid="$(printf '%s\n' "$destinations" | grep 'platform:iOS Simulator' | grep 'name:iPhone' | tail -1 | sed -E 's/.*id:([0-9A-F-]+).*/\1/' || true)"
+          if [ -z "$udid" ]; then
+            echo "No eligible iPhone simulator found. xcodebuild -showdestinations output:"
+            printf '%s\n' "$destinations"
+            cat "$RUNNER_TEMP/showdestinations.err"
+            xcrun simctl list devices available
+            exit 1
+          fi
           echo "Using simulator id: $udid"
           xcodebuild test -scheme CapgoCapacitorPersona -destination "platform=iOS Simulator,id=$udid"
   web:

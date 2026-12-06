@@ -131,8 +131,21 @@ jobs:
       - name: Run XCTests on an iPhone simulator xcodebuild considers eligible
         run: |
           set -euo pipefail
-          destinations="$(xcodebuild -showdestinations -scheme CapgoCapacitorPersona 2>"$RUNNER_TEMP/showdestinations.err" || true)"
-          udid="$(printf '%s\n' "$destinations" | grep 'platform:iOS Simulator' | grep 'name:iPhone' | tail -1 | sed -E 's/.*id:([0-9A-F-]+).*/\1/' || true)"
+          # Load the Swift package first: before it is resolved, xcodebuild can report that the scheme
+          # supports no platform and list only placeholder destinations.
+          xcodebuild -resolvePackageDependencies -scheme CapgoCapacitorPersona >/dev/null
+          udid=""
+          for attempt in 1 2 3; do
+            destinations="$(xcodebuild -showdestinations -scheme CapgoCapacitorPersona 2>"$RUNNER_TEMP/showdestinations.err" || true)"
+            udid="$(printf '%s\n' "$destinations" | grep 'platform:iOS Simulator' | grep 'name:iPhone' | tail -1 | sed -E 's/.*id:([0-9A-F-]+).*/\1/' || true)"
+            [ -n "$udid" ] && break
+            echo "No eligible iPhone simulator listed yet (attempt $attempt), retrying"
+            sleep 10
+          done
+          if [ -z "$udid" ]; then
+            # Fall back to the newest available iPhone simulator known to CoreSimulator.
+            udid="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ids=[x["udid"] for r in sorted(k for k in d if ".iOS-" in k) for x in d[r] if x["name"].startswith("iPhone")]; print(ids[-1] if ids else "")')"
+          fi
           if [ -z "$udid" ]; then
             echo "No eligible iPhone simulator found. xcodebuild -showdestinations output:"
             printf '%s\n' "$destinations"

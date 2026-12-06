@@ -11,7 +11,7 @@ public class PersonaPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getPluginVersion", returnType: CAPPluginReturnPromise)
     ]
 
-    private let pluginVersion: String = "9.0.0"
+    private let pluginVersion: String = "9.1.0"
 
     @objc func startInquiry(_ call: CAPPluginCall) {
         DispatchQueue.main.async {

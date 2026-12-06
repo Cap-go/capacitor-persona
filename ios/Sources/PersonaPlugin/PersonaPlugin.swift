@@ -7,8 +7,11 @@ public class PersonaPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PersonaPlugin"
     public let jsName = "Persona"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "startInquiry", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "startInquiry", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPluginVersion", returnType: CAPPluginReturnPromise)
     ]
+
+    private let pluginVersion: String = "9.0.0"
 
     @objc func startInquiry(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -165,6 +168,10 @@ public class PersonaPlugin: CAPPlugin, CAPBridgedPlugin {
         @unknown default:
             return NSNull()
         }
+    }
+
+    @objc func getPluginVersion(_ call: CAPPluginCall) {
+        call.resolve(["version": self.pluginVersion])
     }
 }
 

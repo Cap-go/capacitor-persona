@@ -169,6 +169,7 @@ Plugin 8.2.0 moves iOS to Persona Inquiry SDK 3.11.0 and Android to 2.59.1. No J
 * [`addListener('inquiryCanceled', ...)`](#addlistenerinquirycanceled-)
 * [`addListener('inquiryError', ...)`](#addlistenerinquiryerror-)
 * [`removeAllListeners()`](#removealllisteners)
+* [`getPluginVersion()`](#getpluginversion)
 * [Interfaces](#interfaces)
 * [Type Aliases](#type-aliases)
 
@@ -253,6 +254,26 @@ removeAllListeners() => Promise<void>
 ```
 
 Remove all registered listeners for this plugin instance.
+
+--------------------
+
+
+### getPluginVersion()
+
+```typescript
+getPluginVersion() => Promise<{ version: string; }>
+```
+
+Get the native Capacitor plugin version.
+
+On web, resolves with `{ version: 'web' }`.
+
+On a native binary built before this method existed (9.1.0), the call rejects with
+code `UNIMPLEMENTED`: treat that as a plugin version older than 9.1.0.
+
+**Returns:** <code>Promise&lt;{ version: string; }&gt;</code>
+
+**Since:** 9.1.0
 
 --------------------
 

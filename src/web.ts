@@ -7,4 +7,8 @@ export class PersonaWeb extends WebPlugin implements PersonaPlugin {
     void options;
     throw this.unavailable('Persona Inquiry is only available on iOS and Android.');
   }
+
+  async getPluginVersion(): Promise<{ version: string }> {
+    return { version: 'web' };
+  }
 }

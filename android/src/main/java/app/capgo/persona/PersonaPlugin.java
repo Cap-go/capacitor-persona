@@ -21,6 +21,8 @@ import org.json.JSONObject;
 @CapacitorPlugin(name = "Persona")
 public class PersonaPlugin extends Plugin {
 
+    private final String pluginVersion = "9.0.0";
+
     private ActivityResultLauncher<Inquiry> inquiryLauncher;
 
     @Override
@@ -270,5 +272,16 @@ public class PersonaPlugin extends Plugin {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    @PluginMethod
+    public void getPluginVersion(final PluginCall call) {
+        try {
+            final JSObject ret = new JSObject();
+            ret.put("version", this.pluginVersion);
+            call.resolve(ret);
+        } catch (final Exception e) {
+            call.reject("Could not get plugin version", e);
+        }
     }
 }
